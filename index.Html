@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Chakrajapur High School</title>
+
+<style>
+body { font-family: Arial; margin:0; background:#f4f4f4;}
+header { background:#2c3e50; color:white; padding:15px; text-align:center;}
+nav { background:#34495e; padding:10px;}
+nav button { padding:10px; margin:5px; background:#1abc9c; border:none; color:white;}
+section { display:none; padding:20px;}
+.active { display:block;}
+input { padding:5px; margin:5px;}
+table { width:100%; border-collapse:collapse;}
+td,th { border:1px solid black; padding:8px;}
+.card { border:1px solid black; padding:10px; width:250px; margin:10px;}
+</style>
+
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginPage">
+<h2>Admin Login</h2>
+<input id="user" placeholder="Username">
+<input id="pass" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+</div>
+
+<!-- MAIN SYSTEM -->
+<div id="main" style="display:none;">
+
+<header>
+<h1>Chakrajapur High School</h1>
+</header>
+
+<nav>
+<button onclick="show('students')">Students</button>
+<button onclick="show('teachers')">Teachers</button>
+<button onclick="show('fees')">Fees</button>
+<button onclick="show('result')">Result</button>
+<button onclick="show('certificate')">Certificate</button>
+<button onclick="show('idcard')">ID Card</button>
+<button onclick="logout()">Logout</button>
+</nav>
+
+<!-- STUDENTS -->
+<section id="students" class="active">
+<h2>Students</h2>
+<input id="sname" placeholder="Name">
+<input id="sclass" placeholder="Class">
+<input id="sroll" placeholder="Roll">
+<button onclick="addStudent()">Add</button>
+
+<table id="studentTable">
+<tr><th>Name</th><th>Class</th><th>Roll</th><th>Delete</th></tr>
+</table>
+</section>
+
+<!-- TEACHERS -->
+<section id="teachers">
+<h2>Teachers</h2>
+<input id="tname" placeholder="Teacher Name">
+<button onclick="addTeacher()">Add</button>
+<ul id="teacherList"></ul>
+</section>
+
+<!-- FEES -->
+<section id="fees">
+<h2>Fees</h2>
+<input id="fname" placeholder="Student Name">
+<input id="famount" placeholder="Amount">
+<button onclick="addFee()">Collect</button>
+<ul id="feeList"></ul>
+</section>
+
+<!-- RESULT -->
+<section id="result">
+<h2>Result</h2>
+<input id="rname" placeholder="Student Name">
+<input id="subject" placeholder="Subject">
+<input id="marks" placeholder="Marks">
+<button onclick="addResult()">Add</button>
+<ul id="resultList"></ul>
+</section>
+
+<!-- CERTIFICATE -->
+<section id="certificate">
+<h2>Certificate</h2>
+<input id="cname" placeholder="Student Name">
+<button onclick="generateCert()">Generate</button>
+
+<div id="certBox" style="border:3px solid black; padding:20px; margin-top:20px;">
+<h2>Chakrajapur High School</h2>
+<p id="certText"></p>
+</div>
+
+<button onclick="window.print()">Download PDF</button>
+</section>
+
+<!-- ID CARD -->
+<section id="idcard">
+<h2>ID Cards</h2>
+<div id="idContainer"></div>
+</section>
+
+</div>
+
+<script>
+
+// LOGIN
+function login(){
+    if(user.value==="admin" && pass.value==="1234"){
+        loginPage.style.display="none";
+        main.style.display="block";
+        loadData();
+    } else alert("Wrong login");
+}
+
+function logout(){
+    location.reload();
+}
+
+// NAVIGATION
+function show(id){
+    document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+}
+
+// DATA STORAGE
+let students = JSON.parse(localStorage.getItem("students")) || [];
+let teachers = JSON.parse(localStorage.getItem("teachers")) || [];
+let fees = JSON.parse(localStorage.getItem("fees")) || [];
+let results = JSON.parse(localStorage.getItem("results")) || [];
+
+// STUDENTS
+function addStudent(){
+    let s = {name:sname.value, class:sclass.value, roll:sroll.value};
+    students.push(s);
+    localStorage.setItem("students", JSON.stringify(students));
+    loadData();
+}
+
+function loadData(){
+    studentTable.innerHTML="<tr><th>Name</th><th>Class</th><th>Roll</th><th>Delete</th></tr>";
+    students.forEach((s,i)=>{
+        studentTable.innerHTML += `<tr>
+        <td>${s.name}</td>
+        <td>${s.class}</td>
+        <td>${s.roll}</td>
+        <td><button onclick="delStudent(${i})">X</button></td>
+        </tr>`;
+    });
+
+    teacherList.innerHTML="";
+    teachers.forEach(t=> teacherList.innerHTML+=`<li>${t}</li>`);
+
+    feeList.innerHTML="";
+    fees.forEach(f=> feeList.innerHTML+=`<li>${f.name} - ${f.amount}</li>`);
+
+    resultList.innerHTML="";
+    results.forEach(r=> resultList.innerHTML+=`<li>${r.name} ${r.sub}: ${r.marks}</li>`);
+
+    // ID Cards
+    idContainer.innerHTML="";
+    students.forEach(s=>{
+        idContainer.innerHTML+=`
+        <div class="card">
+        <h3>Chakrajapur High School</h3>
+        <p>${s.name}</p>
+        <p>Class: ${s.class}</p>
+        <p>Roll: ${s.roll}</p>
+        </div>`;
+    });
+}
+
+function delStudent(i){
+    students.splice(i,1);
+    localStorage.setItem("students", JSON.stringify(students));
+    loadData();
+}
+
+// TEACHERS
+function addTeacher(){
+    teachers.push(tname.value);
+    localStorage.setItem("teachers", JSON.stringify(teachers));
+    loadData();
+}
+
+// FEES
+function addFee(){
+    fees.push({name:fname.value, amount:famount.value});
+    localStorage.setItem("fees", JSON.stringify(fees));
+    loadData();
+}
+
+// RESULT
+function addResult(){
+    results.push({name:rname.value, sub:subject.value, marks:marks.value});
+    localStorage.setItem("results", JSON.stringify(results));
+    loadData();
+}
+
+// CERTIFICATE
+function generateCert(){
+    certText.innerText = cname.value + " has successfully completed studies.";
+}
+
+</script>
+
+</body>
+</html>
